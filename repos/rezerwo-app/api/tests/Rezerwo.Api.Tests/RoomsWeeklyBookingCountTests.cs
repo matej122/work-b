@@ -133,6 +133,19 @@ public sealed class RoomsWeeklyBookingCountTests
     }
 
     [Test]
+    public async Task Active_rooms_are_reported_as_active()
+    {
+        using var app = new ApiFactory();
+        using var client = CreateClient(app);
+        await ReplaceBookings(app);
+        app.Clock.AdjustTime(DateTimeOffset.Parse("2026-12-01T09:00:00Z"));
+
+        var rooms = await client.GetFromJsonAsync<JsonElement[]>("/rooms");
+
+        Assert.That(rooms!.All(r => r.GetProperty("is_active").GetBoolean()), Is.True);
+    }
+
+    [Test]
     public async Task Weekly_booking_count_is_only_in_rooms_list()
     {
         using var app = new ApiFactory();
