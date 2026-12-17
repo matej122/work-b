@@ -60,3 +60,14 @@ więc API nie wymagało zmian.
 
 - Ticket: `tickets/REZ-206.md`
 - Plan: `.plans/REZ-206.md`
+
+## Stryker
+
+Mutation testing uruchomiony na `Rooms/RoomsController.cs` (`dotnet stryker --mutate "Rooms/RoomsController.cs"`):
+
+- **Przed:** 15 zabitych / 6 ocalałych mutantów (wynik mutacji 68.18%)
+- **Po:** 16 zabitych / 5 ocalałych mutantów (wynik mutacji 72.73%)
+
+Ocalała mutacja `r.r.is_active == 0` (linia 43, `RoomsController.cs`) zmieniała pole `is_active` w odpowiedzi `GET /rooms` z `true` na `false` dla wszystkich aktywnych sal — obserwowalna zmiana odpowiedzi API dla poprawnego przypadku, a nie mutant równoważny, bo żaden istniejący test nie asertował wartości `is_active`. Dodano test `Active_rooms_are_reported_as_active` w `RoomsWeeklyBookingCountTests.cs`, który sprawdza, że wszystkie zwrócone sale mają `is_active=true`; zabija on dokładnie tę mutację.
+
+Pozostałe 5 ocalałych mutacji dotyczy filtra `equipment` (`r.Equipment.Length > 0 ? r.Equipment : null`, linia 42) oraz mutacji literału stringu w `Availability` (linia 102) — nieobjęte tym zadaniem.
